@@ -13,7 +13,7 @@ async function connectDatabase(uri) {
     console.log("MongoDB connected to PingGuard");
 }
 
-// Use fixed messages; driver errors can contain sensitive connection details.
+// Driver errors may contain credentials.
 function describeConnectionError(error) {
     const code = error?.code;
     const message = String(error?.message || "");

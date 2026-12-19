@@ -4,8 +4,7 @@ const https = require("node:https");
 const net = require("node:net");
 const { performance } = require("node:perf_hooks");
 
-// MVP supports public IPv4 targets only. Reject private, local, special-use,
-// multicast and reserved addresses, including cloud metadata ranges.
+// Allow public IPv4 addresses only; block internal and reserved networks.
 const blocked = new net.BlockList();
 for (const [address, prefix] of [
     ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8],
@@ -41,7 +40,7 @@ function requestHeaders({ url, address }, signal) {
             agent: false,
             family: 4,
             autoSelectFamily: false,
-            // Pin the previously validated DNS result; no second DNS lookup.
+            // Reuse the validated IP to prevent DNS rebinding.
             lookup: (_hostname, options, callback) => {
                 if (options.all) callback(null, [{ address, family: 4 }]);
                 else callback(null, address, 4);
@@ -50,7 +49,7 @@ function requestHeaders({ url, address }, signal) {
             headers: { "User-Agent": "PingGuard-Monitor/1.0", Accept: "*/*" }
         }, (response) => {
             resolve(response.statusCode);
-            // Only status and time-to-headers are needed; don't download the body.
+            // No response body needed for health checks.
             response.destroy();
         });
         request.on("error", reject);

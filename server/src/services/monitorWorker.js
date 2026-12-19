@@ -9,7 +9,7 @@ async function runDueChecks({ monitors = Monitor, checks = CheckResult, probe = 
 
     return Promise.allSettled(due.map(async (monitor) => {
         const result = await probe(monitor.url);
-        // A disabled, deleted, or reconfigured monitor must not receive a stale result.
+        // Skip results if monitor settings changed during the check.
         const update = await monitors.updateOne({
             _id: monitor._id, enabled: true, url: monitor.url,
             intervalSeconds: monitor.intervalSeconds, nextCheckAt: monitor.nextCheckAt ?? null

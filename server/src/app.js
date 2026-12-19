@@ -9,12 +9,10 @@ app.get("/", (req, res) => {
     res.json({ message: "PingGuard API is running" });
 });
 
-// Liveness indicates that the HTTP server can respond.
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
-// Readiness indicates that MongoDB is connected.
 app.get("/api/ready", (req, res) => {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({
